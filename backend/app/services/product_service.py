@@ -1,5 +1,8 @@
+import re
+
 from app.database import SessionLocal
 from app.models.product_model import Product
+from app.services.brand_patterns import BRANDS
 
 
 def product_to_dict(product):
@@ -53,7 +56,11 @@ def search_products_by_brand(query: str):
         for product in products:
             text = product.name.lower()
 
-            if any(word.lower() in text for word in words):
+            tokens = set(re.findall(r"\b\w+\b", text))
+            if words and all(
+                word in tokens if word in BRANDS else word in text
+                for word in words
+            ):
                 matched.append(product_to_dict(product))
 
         return matched
