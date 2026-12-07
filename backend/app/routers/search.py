@@ -68,11 +68,13 @@ def smart_search(request: SearchRequest):
         products = search_products_by_brand(decision["cleaned_query"])
 
     elif decision["intent"] == "zero_result_rescue":
-        products = search_products_by_keyword(decision["cleaned_query"])
+        products = search_products_by_keyword(
+            decision["cleaned_query"]
+        )
 
-        if len(products) == 0:
-            products = get_related_products()
-
+    if len(products) == 0:
+        products = get_related_products()
+    
     return {
         "intent": decision["intent"],
         "query": request.query,

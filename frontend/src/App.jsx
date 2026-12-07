@@ -442,11 +442,11 @@ function App() {
                   <div>
                     <span className="eyebrow">Broadened search</span>
                     <h2>
-                      Alternatives for “{result.cleaned_query}”
+                      Search results for “{result.cleaned_query}”
                     </h2>
                     <p>
-                      We could not find an exact match, so we selected related
-                      products that may still help.
+                      We could not confidently understand your shopping request.
+                      Try searching for a specific product, brand, or shopping goal..
                     </p>
                   </div>
                 </div>
