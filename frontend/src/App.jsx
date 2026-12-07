@@ -2,7 +2,11 @@ import { useState } from "react";
 import "./App.css";
 
 const API_URL =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+  (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+
+const VALIDATION_MESSAGE = "Enter a valid search of 1–500 characters.";
+const RATE_LIMIT_MESSAGE =
+  "You're searching quickly. Please wait a minute and try again.";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -49,6 +53,7 @@ function App() {
     const trimmedQuery = searchValue.trim();
 
     if (!trimmedQuery) {
+      setResult(null);
       setError("Please enter a product, brand, goal, or occasion.");
       return;
     }
@@ -71,7 +76,9 @@ function App() {
     );
 
       if (!response.ok) {
-        throw new Error(`Search failed with status ${response.status}`);
+        if (response.status === 422) throw new Error(VALIDATION_MESSAGE);
+        if (response.status === 429) throw new Error(RATE_LIMIT_MESSAGE);
+        throw new Error("Search is temporarily unavailable. Please try again.");
       }
 
       const data = await response.json();
@@ -80,7 +87,9 @@ function App() {
       console.error("Smart Search error:", requestError);
 
       setError(
-        "We could not complete your search. Make sure the backend server is running on port 8000."
+        [VALIDATION_MESSAGE, RATE_LIMIT_MESSAGE].includes(requestError.message)
+          ? requestError.message
+          : "We could not complete your search. The demo server may be waking up, so please try again in about a minute."
       );
     } finally {
       setLoading(false);
@@ -97,7 +106,7 @@ function App() {
       return (
         <div className="empty-state">
           <span>🔎</span>
-          <p>No products were found in this category.</p>
+          <p>No matching products were found.</p>
         </div>
       );
     }
@@ -189,6 +198,7 @@ function App() {
 
               <input
                 type="text"
+                maxLength={500}
                 placeholder="Try: supplies for a party of 30 people"
                 value={query}
                 autoFocus
@@ -295,6 +305,10 @@ function App() {
 
         {result && (
           <section className="results" id="results">
+            <div className="provider-info" aria-live="polite">
+              <span>Processed by: </span>
+              <strong>{result.source === "rules" ? "Rule-Based Search" : result.provider === "openai" ? "OpenAI" : result.provider === "anthropic" ? "Anthropic Claude" : "AI Search"}</strong>
+            </div>
             {showCorrection && (
               <div className="correction">
                 <span>✓</span>
@@ -425,7 +439,7 @@ function App() {
                       Brand results for “{result.cleaned_query}”
                     </h2>
                     <p>
-                      Products available from the selected brand.
+                      Matching products from the selected brand.
                     </p>
                   </div>
                 </div>
@@ -440,13 +454,13 @@ function App() {
                   <span className="result-type-icon">🧭</span>
 
                   <div>
-                    <span className="eyebrow">Broadened search</span>
+                    <span className="eyebrow">Search assistance</span>
                     <h2>
-                      Alternatives for “{result.cleaned_query}”
+                      Search results for “{result.cleaned_query}”
                     </h2>
                     <p>
-                      We could not find an exact match, so we selected related
-                      products that may still help.
+                      We could not confidently understand your shopping request.
+                      Try searching for a specific product, brand, or shopping goal.
                     </p>
                   </div>
                 </div>

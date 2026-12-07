@@ -5,6 +5,7 @@ TYPO_CORRECTIONS = {
     "ppl": "people",
     "claasroom": "classroom",
     "monitr": "monitor",
+    "hhp": "hp",
 }
 
 FILLER_PHRASES = [
@@ -31,7 +32,7 @@ def extract_group_size(query: str):
     match = re.search(r"\b(\d+)\b", query)
 
     if match:
-        return int(match.group(1))
+        return int(match.group(1)) or None
 
     return None
 
