@@ -49,6 +49,7 @@ function App() {
     const trimmedQuery = searchValue.trim();
 
     if (!trimmedQuery) {
+      setResult(null);
       setError("Please enter a product, brand, goal, or occasion.");
       return;
     }
@@ -71,7 +72,7 @@ function App() {
     );
 
       if (!response.ok) {
-        throw new Error(`Search failed with status ${response.status}`);
+        throw new Error(response.status === 422 ? "Enter a valid search of 1–500 characters." : "Search is temporarily unavailable. Please try again.");
       }
 
       const data = await response.json();
@@ -80,7 +81,7 @@ function App() {
       console.error("Smart Search error:", requestError);
 
       setError(
-        "We could not complete your search. Make sure the backend server is running on port 8000."
+        requestError.message === "Enter a valid search of 1–500 characters." ? requestError.message : "We could not complete your search. Please try again."
       );
     } finally {
       setLoading(false);
