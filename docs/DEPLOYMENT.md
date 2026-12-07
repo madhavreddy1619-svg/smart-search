@@ -4,7 +4,7 @@
 
 Follow the root README. Compose creates a private PostgreSQL network and persistent catalog volume, a FastAPI backend, and an Nginx frontend. Only loopback port 5173 is exposed. Backend secrets enter at runtime through backend/.env; they are not build arguments.
 
-## AWS EC2 — proposed deployment, not yet executed
+## AWS EC2 — private demonstration deployed
 
 - Select an appropriately sized Linux instance and configure Docker Engine and the Compose plugin.
 - Use an IAM role and least-privilege permissions; never create root access keys or commit credentials.
@@ -14,7 +14,17 @@ Follow the root README. Compose creates a private PostgreSQL network and persist
 - For public deployment, configure a properly secured HTTPS reverse proxy/load balancer, domain, authentication and rate limits before exposing the application.
 - Check health, logs, persistence and representative browser queries. Review costs, backups and shutdown/cleanup steps.
 
-The Compose setup is a local prototype, not production infrastructure. Cloud deployment has not been performed. AWS Bedrock quota/access remains unresolved and no Bedrock provider is configured. Existing direct providers remain independent of AWS.
+The owner deployed the application on an Ubuntu 24.04 LTS t3.small instance with 20 GiB gp3 storage. PostgreSQL and FastAPI reported healthy, Nginx served the frontend, GET /api/ returned the expected liveness response, and browser access through SSH port forwarding worked. An LLM-assisted search and an unrelated prompt-injection query were also reported working. The specific cloud provider used for the live classification and full regression/CI results have not been separately recorded.
+
+To access the private demo, use your own current instance address and local SSH private key:
+
+```bash
+ssh -i /path/to/private-key.pem -N -L 5174:127.0.0.1:5173 ubuntu@YOUR_EC2_PUBLIC_IP
+```
+
+Then open http://localhost:5174. Do not commit the private key or runtime secrets. Stop the instance when not in use to conserve credits; EBS charges can continue, and the public IPv4 address may change on restart.
+
+This is a private demo, not production infrastructure. AWS Bedrock quota/access remains unresolved and no Bedrock provider is configured. Existing direct providers remain independent of AWS.
 
 ## Rollback
 
