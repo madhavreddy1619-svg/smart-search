@@ -266,7 +266,7 @@ def classify_with_ai(
                 elapsed_ms
             )
 
-            return validated_result
+            return {**validated_result, "provider": provider_name}
 
         except Exception as error:
 
