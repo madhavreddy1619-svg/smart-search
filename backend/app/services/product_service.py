@@ -26,7 +26,7 @@ def search_products_by_keyword(query: str):
     db = SessionLocal()
 
     try:
-        words = query.split()
+        words = query.lower().split()
 
         products = db.query(Product).all()
 
@@ -35,7 +35,7 @@ def search_products_by_keyword(query: str):
         for product in products:
             text = f"{product.name} {product.category}".lower()
 
-            if all(word.lower() in text for word in words):
+            if words and all(word in text for word in words):
                 matched.append(product_to_dict(product))
 
         return matched
@@ -47,16 +47,16 @@ def search_products_by_brand(query: str):
     db = SessionLocal()
 
     try:
-        words = query.split()
+        words = query.lower().split()
 
         products = db.query(Product).all()
 
         matched = []
 
         for product in products:
-            text = product.name.lower()
+            text = f"{product.name} {product.category}".lower()
 
-            tokens = set(re.findall(r"\b\w+\b", text))
+            tokens = set(re.findall(r"\b\w+\b", product.name.lower()))
             if words and all(
                 word in tokens if word in BRANDS else word in text
                 for word in words
