@@ -26,22 +26,18 @@ Then open http://localhost:5174. Do not commit the private key or runtime secret
 
 This is a private demo, not production infrastructure. AWS Bedrock quota/access remains unresolved and no Bedrock provider is configured. Existing direct providers remain independent of AWS.
 
-## Public demo — Render (API) + Neon (database) + Vercel (frontend)
+## Public demo — everything on Vercel
 
-All three have free tiers. Secrets are entered in each dashboard, never committed.
+`vercel.json` deploys the whole app as one Vercel project using [Vercel Services](https://vercel.com/docs/services) (beta): the React frontend (`frontend/`, Vite) at `/`, and the FastAPI API (`backend/`) at `/api/...` as a serverless function. Because both share one domain, no CORS setup is needed. The frontend's production build calls `/api` (see `frontend/.env.production`).
 
-1. **Database (Neon).** Sign in at neon.tech, create a project, and copy its PostgreSQL connection string. Render's own free PostgreSQL expires after 30 days, so Neon is used instead.
-2. **API (Render).** In the Render dashboard choose New → Blueprint, connect this repository, and pick the branch to deploy. Render reads `render.yaml` and asks for:
-   - `DATABASE_URL`: the Neon connection string.
-   - `FRONTEND_ORIGIN`: `http://localhost:5173` for now; replace it with the Vercel URL after step 3.
-   - `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`.
-   On first start `bootstrap.py` creates the tables and seeds the catalog. Check that `https://<service>.onrender.com/` returns the running message.
-3. **Frontend (Vercel).** Add New → Project, import this repository, set Root Directory to `frontend` (Vite is detected), add the environment variable `VITE_API_URL` set to the Render URL, and deploy.
-4. **Connect them.** In Render, set `FRONTEND_ORIGIN` to the Vercel URL (no trailing slash; several origins may be comma-separated). Render redeploys automatically.
+1. **Import the repo.** In Vercel choose Add New → Project, import this repository, and leave Root Directory as the repository root. Vercel reads `vercel.json` and shows two services, `web` and `api`.
+2. **Add the database.** In the project, open Storage → Create Database → Neon (Postgres), and connect it to the project. This sets `DATABASE_URL` for you. Neon's free plan does not expire.
+3. **Add the API keys.** In Settings → Environment Variables add `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`. Optional: `OPENAI_MODEL`, `ANTHROPIC_MODEL`, `LLM_PROVIDER_ORDER`, `RATE_LIMIT_PER_MINUTE`, `DAILY_LLM_CALL_LIMIT`.
+4. **Deploy** (or Redeploy, if the first build ran before the database was connected). The API's build step runs `bootstrap.py`, which creates the tables and seeds the demo catalog without touching existing rows. Check that `https://<project>.vercel.app/api/` returns the running message, then search on the home page.
 
-Cost guards for a public URL: each visitor gets `RATE_LIMIT_PER_MINUTE` searches per minute (HTTP 429 after that), and the whole service makes at most `DAILY_LLM_CALL_LIMIT` LLM provider calls per UTC day. Over the daily cap, searches keep working through the rule-based classifier. Both counters are in memory and reset on restart. Also set a monthly spending limit in the OpenAI and Anthropic consoles.
+Cost guards for a public URL: each visitor gets `RATE_LIMIT_PER_MINUTE` searches per minute (default 20; HTTP 429 after that), and the whole app makes at most `DAILY_LLM_CALL_LIMIT` LLM provider calls per UTC day (default 300). Over the daily cap, searches keep working through the rule-based classifier. The counters are stored in the database (`usage_counters`, visitor addresses hashed) so they hold across serverless instances. If the database cannot be reached, the rate limit lets searches through and the LLM budget switches AI off. Also set a monthly spending limit in the OpenAI and Anthropic consoles.
 
-Render's free web service sleeps after about 15 minutes without traffic, so the first search after a quiet period can take close to a minute while it wakes.
+The first request after a quiet period starts a cold function and can take a few seconds. An LLM call can take up to 30 seconds per provider, well within Vercel's function time limit.
 
 ## Rollback
 

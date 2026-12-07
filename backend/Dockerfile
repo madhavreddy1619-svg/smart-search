@@ -6,5 +6,5 @@ RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home appu
 COPY . .
 USER appuser
 EXPOSE 8000
-# Hosts such as Render inject PORT; proxy headers give the real client IP to the rate limiter.
+# Container hosts often inject PORT; set FORWARDED_ALLOW_IPS behind a trusted proxy so limits are per visitor.
 CMD ["sh", "-c", "python bootstrap.py && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips=\"${FORWARDED_ALLOW_IPS:-127.0.0.1}\""]

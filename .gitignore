@@ -75,3 +75,6 @@ frontend-review-extracted/
 
 # Local envs (already present above but ensure local .env remains ignored)
 .env
+
+# Vercel local state
+.vercel/

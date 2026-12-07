@@ -13,6 +13,8 @@ from app.main import app
 from app.models.product_model import Base, Product
 from app.services.ai_intent_service import PROVIDERS
 from app.services import product_service
+from app import usage_limits
+from app.models import usage_model  # noqa: F401  (registers usage_counters)
 from seed_products import PRODUCTS
 from seed_brand_products import PRODUCTS as BRANDS
 
@@ -35,12 +37,15 @@ class TestSmartSearchIntegration(unittest.TestCase):
             db.commit()
         cls.catalog = patch.object(product_service, "SessionLocal", cls.Session)
         cls.catalog.start()
+        cls.usage = patch.object(usage_limits, "SessionLocal", cls.Session)
+        cls.usage.start()
         cls.client = TestClient(app)
 
     @classmethod
     def tearDownClass(cls):
         cls.client.close()
         cls.catalog.stop()
+        cls.usage.stop()
         cls.engine.dispose()
 
     def search(self, query):
