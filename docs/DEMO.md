@@ -2,7 +2,7 @@
 
 ## 45-second introduction
 
-Smart Search is a full-stack e-commerce search prototype that understands the difference between a product search and a shopping goal. I built a hybrid rule-based and LLM classification layer using FastAPI, OpenAI and Anthropic Claude. For known queries, deterministic rules avoid unnecessary model calls. For ambiguous queries, the system uses a configurable primary LLM, validates its structured response and automatically tries the other provider on failure. Actual product results come from PostgreSQL, not from generated model content. I also benchmarked both models and added latency, token and estimated-cost monitoring.
+Smart Search is a full-stack e-commerce search prototype that understands the difference between a product search and a shopping goal. I built a hybrid rule-based and LLM classification layer using FastAPI, OpenAI and Anthropic Claude. For known queries, deterministic rules avoid unnecessary model calls. For ambiguous queries, the system uses a configurable primary LLM, validates its structured response and automatically tries the other provider on failure. Actual product results come from PostgreSQL, not from generated model content. I also benchmarked both models, added latency, token and estimated-cost monitoring, and deployed the application to AWS EC2 using Docker Compose.
 
 ## Live demonstration
 
@@ -14,7 +14,7 @@ Smart Search is a full-stack e-commerce search prototype that understands the di
 6. Show evaluation_summary.json and explain the small dataset and cost assumptions.
 7. Demonstrate simulated failover with the deterministic integration test rather than exposing credentials or disabling a live account.
 
-Before a live demo, run bootstrap.py, verify both provider keys privately and test each query in the browser. Do not assume the current GitHub commits are runtime-verified.
+The owner verified the private EC2 deployment and representative browser searches. Before presenting, start the instance, confirm its current public IP, open the SSH tunnel described in DEPLOYMENT.md and verify both provider keys privately. Recheck the deployed revision and demo queries; later commits are not automatically deployed.
 
 ## Likely technical questions
 
@@ -30,4 +30,4 @@ Before a live demo, run bootstrap.py, verify both provider keys privately and te
 
 **Why not Bedrock?** Investigated it, but AWS account quota/access blocked live calls. Direct OpenAI and Claude APIs were validated earlier. Bedrock integration is a future extension, not a completed feature.
 
-**Is it production-ready?** No; it is a prototype. Next priorities are larger evaluation sets, relevance metrics, authentication/rate limiting, monitoring, load testing and verified cloud deployment.
+**Is it production-ready?** No; it is a prototype. Next priorities are larger evaluation sets, relevance metrics, authentication/rate limiting, monitoring, load testing and hardened public deployment.
