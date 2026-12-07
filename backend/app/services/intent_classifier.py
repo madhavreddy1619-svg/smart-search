@@ -18,7 +18,7 @@ def classify_with_rules(query: str):
 
     for goal_data in GOAL_PATTERNS:
         for keyword in goal_data["keywords"]:
-            if keyword in cleaned_query:
+            if re.search(rf"\b{re.escape(keyword)}\b", cleaned_query):
                 shopper_type = detect_shopper_type(cleaned_query, goal_data["goal"])
                 business_purchase = detect_business_purchase(cleaned_query, shopper_type)
 
