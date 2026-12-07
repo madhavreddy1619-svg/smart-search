@@ -24,6 +24,11 @@ class LLMProvider(Protocol):
         ...
 
 
+# Used when the host does not set OPENAI_MODEL / ANTHROPIC_MODEL.
+DEFAULT_OPENAI_MODEL = "gpt-5.6-luna"
+DEFAULT_ANTHROPIC_MODEL = "claude-haiku-5-5"
+
+
 def required_env(name: str) -> str:
 
     value = os.getenv(name)
@@ -115,7 +120,7 @@ class OpenAIProvider:
 
     def __init__(self):
 
-        self.model = required_env("OPENAI_MODEL")
+        self.model = os.getenv("OPENAI_MODEL") or DEFAULT_OPENAI_MODEL
         self.last_metrics = None
 
         self.client = OpenAI(
@@ -167,7 +172,7 @@ class AnthropicProvider:
 
     def __init__(self):
 
-        self.model = required_env("ANTHROPIC_MODEL")
+        self.model = os.getenv("ANTHROPIC_MODEL") or DEFAULT_ANTHROPIC_MODEL
         self.last_metrics = None
 
         self.client = Anthropic(
