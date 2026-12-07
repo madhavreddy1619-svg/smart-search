@@ -1,4 +1,5 @@
 import os
+import logging
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -8,6 +9,7 @@ from app.routers.search import router as search_router
 
 
 load_dotenv()
+logging.basicConfig(level=logging.INFO)
 
 FRONTEND_ORIGIN = os.getenv(
     "FRONTEND_ORIGIN",
@@ -16,6 +18,7 @@ FRONTEND_ORIGIN = os.getenv(
 
 app = FastAPI(
     title="Smart Search API",
+    version="2.0.0",
 )
 
 app.add_middleware(
