@@ -37,8 +37,11 @@ app.add_middleware(
 
 @app.middleware("http")
 async def limit_search_rate(request: Request, call_next):
-    if request.method == "POST" and request.url.path == "/smart-search":
-        client = request.client.host if request.client else "unknown"
+    if request.method == "POST" and request.url.path.endswith("/smart-search"):
+        # On Vercel, x-real-ip is set by the platform to the visitor's address.
+        client = (
+            request.headers.get("x-real-ip") if os.getenv("VERCEL") else None
+        ) or (request.client.host if request.client else "unknown")
         if not search_rate_limiter.allow(client):
             return JSONResponse(
                 status_code=429,
@@ -49,9 +52,13 @@ async def limit_search_rate(request: Request, call_next):
 
 
 app.include_router(search_router)
+# On Vercel the frontend calls /api/... on the same domain and the prefix is
+# kept when the request reaches this app, so serve the routes there as well.
+app.include_router(search_router, prefix="/api", include_in_schema=False)
 
 
 @app.get("/")
+@app.get("/api/", include_in_schema=False)
 def home():
     return {
         "message": "Smart Search API is running"
