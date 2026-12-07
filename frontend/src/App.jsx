@@ -452,7 +452,7 @@ function App() {
                     </h2>
                     <p>
                       We could not confidently understand your shopping request.
-                      Try searching for a specific product, brand, or shopping goal..
+                      Try searching for a specific product, brand, or shopping goal.
                     </p>
                   </div>
                 </div>
