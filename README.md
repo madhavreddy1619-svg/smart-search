@@ -2,6 +2,10 @@
 
 A full-stack, intent-aware e-commerce search prototype that converts natural-language shopping missions into organized product discovery. It combines deterministic rules with interchangeable OpenAI and Anthropic Claude classifiers, while retrieving actual catalog entries from PostgreSQL.
 
+## Cloud deployment status
+
+Successfully deployed as a private demonstration on AWS EC2 (Ubuntu 24.04 LTS, t3.small, Docker Compose). The owner verified healthy PostgreSQL and FastAPI containers, the running Nginx frontend, API liveness through the reverse proxy, browser access through an SSH tunnel, an LLM-assisted guided search, and the expected empty result for a prompt-injection test. AWS Bedrock is deferred; the deployment uses direct model APIs. No public demo URL is exposed. See [deployment notes](docs/DEPLOYMENT.md).
+
 ## Problem and solution
 
 A search for "coffee" should return products. A search for "conference room setup for 10 people" should return categories such as conference tables, chairs and projectors. A search for "We are onboarding 20 employees and need to equip their workstations" may require an LLM to recognize the underlying goal.
@@ -156,6 +160,6 @@ The benchmark writes two report files and uses real model requests. Run live scr
 - Credentials are kept out of Git and container build contexts. No keys should be put in VITE_* variables.
 - This prototype has no authentication, request rate limits, production-scale catalog, distributed tracing, verified business KPI impact or production-grade deployment.
 - AWS Bedrock was explored but access/quota prevented live integration. It is not a working provider in this repository.
-- Docker and updated regression tests must be verified in the target environment before claiming deployment readiness.
+- The EC2 demo build and representative smoke tests were verified by the owner. Full regression and CI results have not been confirmed; production readiness is not claimed.
 
 See [demo guide](docs/DEMO.md) and [deployment notes](docs/DEPLOYMENT.md).
