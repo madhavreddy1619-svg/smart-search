@@ -1,3 +1,6 @@
+import logging
+import re
+
 from app.services.query_parser import parse_query
 from app.services.shopper_detector import detect_shopper_type
 from app.services.business_detector import detect_business_purchase
@@ -15,7 +18,7 @@ def classify_with_rules(query: str):
 
     for goal_data in GOAL_PATTERNS:
         for keyword in goal_data["keywords"]:
-            if keyword in cleaned_query:
+            if re.search(rf"\b{re.escape(keyword)}\b", cleaned_query):
                 shopper_type = detect_shopper_type(cleaned_query, goal_data["goal"])
                 business_purchase = detect_business_purchase(cleaned_query, shopper_type)
 
@@ -32,7 +35,7 @@ def classify_with_rules(query: str):
                 }
 
     for brand in BRANDS:
-        if brand in cleaned_query:
+        if re.search(rf"\b{re.escape(brand)}\b", cleaned_query):
             shopper_type = detect_shopper_type(cleaned_query, None)
             business_purchase = detect_business_purchase(cleaned_query, shopper_type)
 
@@ -133,8 +136,9 @@ def classify_intent(query: str):
             "categories": categories,
             "page_type": page_type,
             "source": "ai",
+            "provider": ai_result.get("provider"),
         }
 
     except Exception as e:
-        print("AI classification failed:", e)
+        logging.getLogger(__name__).warning("AI classification failed: %s", type(e).__name__)
         return rules_result

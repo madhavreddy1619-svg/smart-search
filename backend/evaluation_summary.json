@@ -1,0 +1,30 @@
+[
+    {
+        "provider": "openai",
+        "model": "gpt-5.6-luna",
+        "total_tests": 10,
+        "correct_tests": 10,
+        "accuracy_percent": 100.0,
+        "field_accuracy_percent": 100.0,
+        "success_rate_percent": 100.0,
+        "average_latency_ms": 1460.8,
+        "median_latency_ms": 1187.63,
+        "total_tokens": 5358,
+        "estimated_total_cost_usd": 0.0014386,
+        "cost_records": 10
+    },
+    {
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "total_tests": 10,
+        "correct_tests": 10,
+        "accuracy_percent": 100.0,
+        "field_accuracy_percent": 100.0,
+        "success_rate_percent": 100.0,
+        "average_latency_ms": 1191.85,
+        "median_latency_ms": 1002.71,
+        "total_tokens": 12512,
+        "estimated_total_cost_usd": 0.0014512,
+        "cost_records": 10
+    }
+]
