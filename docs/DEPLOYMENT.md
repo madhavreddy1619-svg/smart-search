@@ -26,6 +26,23 @@ Then open http://localhost:5174. Do not commit the private key or runtime secret
 
 This is a private demo, not production infrastructure. AWS Bedrock quota/access remains unresolved and no Bedrock provider is configured. Existing direct providers remain independent of AWS.
 
+## Public demo — Render (API) + Neon (database) + Vercel (frontend)
+
+All three have free tiers. Secrets are entered in each dashboard, never committed.
+
+1. **Database (Neon).** Sign in at neon.tech, create a project, and copy its PostgreSQL connection string. Render's own free PostgreSQL expires after 30 days, so Neon is used instead.
+2. **API (Render).** In the Render dashboard choose New → Blueprint, connect this repository, and pick the branch to deploy. Render reads `render.yaml` and asks for:
+   - `DATABASE_URL`: the Neon connection string.
+   - `FRONTEND_ORIGIN`: `http://localhost:5173` for now; replace it with the Vercel URL after step 3.
+   - `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`.
+   On first start `bootstrap.py` creates the tables and seeds the catalog. Check that `https://<service>.onrender.com/` returns the running message.
+3. **Frontend (Vercel).** Add New → Project, import this repository, set Root Directory to `frontend` (Vite is detected), add the environment variable `VITE_API_URL` set to the Render URL, and deploy.
+4. **Connect them.** In Render, set `FRONTEND_ORIGIN` to the Vercel URL (no trailing slash; several origins may be comma-separated). Render redeploys automatically.
+
+Cost guards for a public URL: each visitor gets `RATE_LIMIT_PER_MINUTE` searches per minute (HTTP 429 after that), and the whole service makes at most `DAILY_LLM_CALL_LIMIT` LLM provider calls per UTC day. Over the daily cap, searches keep working through the rule-based classifier. Both counters are in memory and reset on restart. Also set a monthly spending limit in the OpenAI and Anthropic consoles.
+
+Render's free web service sleeps after about 15 minutes without traffic, so the first search after a quiet period can take close to a minute while it wakes.
+
 ## Rollback
 
 Preserve .env files and the database volume. Stop containers with docker compose down (without -v). Revert to a reviewed Git commit or release and rebuild. Do not use destructive database commands as a routine rollback.

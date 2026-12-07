@@ -2,7 +2,11 @@ import { useState } from "react";
 import "./App.css";
 
 const API_URL =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+  (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+
+const VALIDATION_MESSAGE = "Enter a valid search of 1–500 characters.";
+const RATE_LIMIT_MESSAGE =
+  "You're searching quickly. Please wait a minute and try again.";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -72,7 +76,9 @@ function App() {
     );
 
       if (!response.ok) {
-        throw new Error(response.status === 422 ? "Enter a valid search of 1–500 characters." : "Search is temporarily unavailable. Please try again.");
+        if (response.status === 422) throw new Error(VALIDATION_MESSAGE);
+        if (response.status === 429) throw new Error(RATE_LIMIT_MESSAGE);
+        throw new Error("Search is temporarily unavailable. Please try again.");
       }
 
       const data = await response.json();
@@ -81,7 +87,9 @@ function App() {
       console.error("Smart Search error:", requestError);
 
       setError(
-        requestError.message === "Enter a valid search of 1–500 characters." ? requestError.message : "We could not complete your search. Please try again."
+        [VALIDATION_MESSAGE, RATE_LIMIT_MESSAGE].includes(requestError.message)
+          ? requestError.message
+          : "We could not complete your search. The demo server may be waking up, so please try again in about a minute."
       );
     } finally {
       setLoading(false);

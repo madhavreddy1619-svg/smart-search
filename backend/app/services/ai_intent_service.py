@@ -6,6 +6,7 @@ import logging
 
 from typing import Any
 from dotenv import load_dotenv
+from app.usage_limits import llm_budget
 
 from app.services.llm_providers import (
     OpenAIProvider,
@@ -235,6 +236,9 @@ def classify_with_ai(
     })
 
     for provider_name in get_provider_order():
+
+        if not llm_budget.try_consume():
+            raise RuntimeError("Daily LLM call limit reached.")
 
         start_time = time.perf_counter()
 

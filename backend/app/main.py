@@ -2,19 +2,23 @@ import os
 import logging
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.search import router as search_router
+from app.usage_limits import search_rate_limiter
 
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
 
-FRONTEND_ORIGIN = os.getenv(
-    "FRONTEND_ORIGIN",
-    "http://localhost:5173",
-)
+# Comma-separated list, e.g. "https://smart-search.vercel.app,http://localhost:5173".
+FRONTEND_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("FRONTEND_ORIGIN", "http://localhost:5173").split(",")
+    if origin.strip()
+]
 
 app = FastAPI(
     title="Smart Search API",
@@ -23,11 +27,26 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[FRONTEND_ORIGIN],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=FRONTEND_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
+
+
+
+@app.middleware("http")
+async def limit_search_rate(request: Request, call_next):
+    if request.method == "POST" and request.url.path == "/smart-search":
+        client = request.client.host if request.client else "unknown"
+        if not search_rate_limiter.allow(client):
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Too many searches. Please wait a minute and try again."},
+                headers={"Retry-After": "60"},
+            )
+    return await call_next(request)
+
 
 app.include_router(search_router)
 
