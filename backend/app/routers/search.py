@@ -8,7 +8,6 @@ from app.services.product_service import (
     get_products_by_category,
     search_products_by_keyword,
     search_products_by_brand,
-    get_related_products,
 )
 
 router = APIRouter()
@@ -39,6 +38,8 @@ def smart_search(request: SearchRequest):
 
         return {
             "intent": decision["intent"],
+            "source": decision["source"],
+            "provider": decision.get("provider"),
             "query": request.query,
             "cleaned_query": decision["cleaned_query"],
             "group_size": decision["group_size"],
@@ -50,7 +51,7 @@ def smart_search(request: SearchRequest):
                 else f"Planning your {decision['goal']}?"
             ),
             "banner_subtitle": (
-                "Everything sorted by category at the right quantities."
+                "Products grouped by category for your group size."
                 if decision["group_size"]
                 else "Everything sorted by category."
             ),
@@ -67,16 +68,16 @@ def smart_search(request: SearchRequest):
     elif decision["intent"] == "brand_lookup":
         products = search_products_by_brand(decision["cleaned_query"])
 
-    elif decision["intent"] == "zero_result_rescue":
+    elif decision["intent"] == "zero_result_rescue" and decision["source"] == "rules":
         products = search_products_by_keyword(
             decision["cleaned_query"]
         )
 
-    if len(products) == 0:
-        products = get_related_products()
     
     return {
         "intent": decision["intent"],
+        "source": decision["source"],
+        "provider": decision.get("provider"),
         "query": request.query,
         "cleaned_query": decision["cleaned_query"],
         "group_size": decision["group_size"],
