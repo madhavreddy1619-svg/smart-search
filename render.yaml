@@ -1,0 +1,35 @@
+# Render Blueprint for the Smart Search API (free web service).
+# The database lives on Neon (free, does not expire); paste its connection
+# string into DATABASE_URL when Render asks for it. API keys are also entered
+# in the Render dashboard and never committed.
+services:
+  - type: web
+    name: smart-search-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-5.6-luna
+      - key: ANTHROPIC_MODEL
+        value: claude-haiku-5-5
+      - key: LLM_PROVIDER_ORDER
+        value: openai,anthropic
+      # Render's proxy sets X-Forwarded-For; trust it so rate limits are per visitor.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "20"
+      - key: DAILY_LLM_CALL_LIMIT
+        value: "300"
