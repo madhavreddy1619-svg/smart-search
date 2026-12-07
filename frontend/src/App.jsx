@@ -97,7 +97,7 @@ function App() {
       return (
         <div className="empty-state">
           <span>🔎</span>
-          <p>No products were found in this category.</p>
+          <p>No matching products were found.</p>
         </div>
       );
     }
@@ -189,6 +189,7 @@ function App() {
 
               <input
                 type="text"
+                maxLength={500}
                 placeholder="Try: supplies for a party of 30 people"
                 value={query}
                 autoFocus
@@ -295,6 +296,10 @@ function App() {
 
         {result && (
           <section className="results" id="results">
+            <div className="provider-info" aria-live="polite">
+              <span>Processed by: </span>
+              <strong>{result.source === "rules" ? "Rule-Based Search" : result.provider === "openai" ? "OpenAI" : result.provider === "anthropic" ? "Anthropic Claude" : "AI Search"}</strong>
+            </div>
             {showCorrection && (
               <div className="correction">
                 <span>✓</span>
@@ -425,7 +430,7 @@ function App() {
                       Brand results for “{result.cleaned_query}”
                     </h2>
                     <p>
-                      Products available from the selected brand.
+                      Matching products from the selected brand.
                     </p>
                   </div>
                 </div>
@@ -440,7 +445,7 @@ function App() {
                   <span className="result-type-icon">🧭</span>
 
                   <div>
-                    <span className="eyebrow">Broadened search</span>
+                    <span className="eyebrow">Search assistance</span>
                     <h2>
                       Search results for “{result.cleaned_query}”
                     </h2>
